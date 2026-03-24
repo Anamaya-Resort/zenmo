@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zenpath — World's Top Yoga Retreats</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    /* ── Reset & Tokens ─────────────────────────────── */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --font-sans: 'Inter', system-ui, sans-serif;
+      --font-serif: 'Playfair Display', Georgia, serif;
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --radius-sm: 12px;
+      --radius-md: 20px;
+      --radius-lg: 28px;
+      --radius-xl: 36px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0a0a0f;
+      --bg-elevated: #13131a;
+      --bg-card: rgba(255,255,255,0.04);
+      --bg-card-hover: rgba(255,255,255,0.08);
+      --bg-glass: rgba(255,255,255,0.06);
+      --border: rgba(255,255,255,0.08);
+      --border-hover: rgba(255,255,255,0.15);
+      --text: #f0f0f5;
+      --text-secondary: #8a8a9a;
+      --text-tertiary: #55556a;
+      --accent: #a78bfa;
+      --accent-secondary: #6ee7b7;
+      --accent-warm: #fbbf24;
+      --gradient-hero: linear-gradient(135deg, #1a1a2e 0%, #0a0a0f 50%, #0f1a2e 100%);
+      --gradient-accent: linear-gradient(135deg, #a78bfa, #6ee7b7);
+      --gradient-card: linear-gradient(180deg, rgba(255,255,255,0.03) 0%, transparent 100%);
+      --shadow-card: 0 1px 3px rgba(0,0,0,0.3), 0 8px 32px rgba(0,0,0,0.2);
+      --shadow-card-hover: 0 4px 12px rgba(0,0,0,0.4), 0 16px 48px rgba(0,0,0,0.3);
+    }
+
+    [data-theme="light"] {
+      --bg: #fafaf8;
+      --bg-elevated: #ffffff;
+      --bg-card: rgba(0,0,0,0.02);
+      --bg-card-hover: rgba(0,0,0,0.04);
+      --bg-glass: rgba(255,255,255,0.7);
+      --border: rgba(0,0,0,0.08);
+      --border-hover: rgba(0,0,0,0.15);
+      --text: #1a1a2e;
+      --text-secondary: #6b6b80;
+      --text-tertiary: #a0a0b0;
+      --accent: #7c3aed;
+      --accent-secondary: #059669;
+      --accent-warm: #d97706;
+      --gradient-hero: linear-gradient(135deg, #f5f3ff 0%, #fafaf8 50%, #f0fdf4 100%);
+      --gradient-accent: linear-gradient(135deg, #7c3aed, #059669);
+      --gradient-card: linear-gradient(180deg, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.4) 100%);
+      --shadow-card: 0 1px 3px rgba(0,0,0,0.06), 0 8px 32px rgba(0,0,0,0.04);
+      --shadow-card-hover: 0 4px 12px rgba(0,0,0,0.08), 0 16px 48px rgba(0,0,0,0.06);
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      transition: background 0.5s var(--ease-out-expo), color 0.5s var(--ease-out-expo);
+    }
+
+    /* ── Ambient background blobs ────────────────────── */
+    .ambient {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+    }
+    .ambient::before, .ambient::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.15;
+      animation: float 20s ease-in-out infinite;
+    }
+    .ambient::before {
+      width: 600px; height: 600px;
+      background: var(--accent);
+      top: -200px; right: -100px;
+    }
+    .ambient::after {
+      width: 500px; height: 500px;
+      background: var(--accent-secondary);
+      bottom: -150px; left: -100px;
+      animation-delay: -10s;
+    }
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(30px, -40px) scale(1.05); }
+      66% { transform: translate(-20px, 20px) scale(0.95); }
+    }
+
+    /* ── Layout ──────────────────────────────────────── */
+    .container { max-width: 1400px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 48px); position: relative; z-index: 1; }
+
+    /* ── Nav ─────────────────────────────────────────── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      backdrop-filter: blur(20px) saturate(1.8);
+      -webkit-backdrop-filter: blur(20px) saturate(1.8);
+      background: var(--bg-glass);
+      border-bottom: 1px solid var(--border);
+      transition: background 0.3s;
+    }
+    .nav-inner {
+      max-width: 1400px; margin: 0 auto;
+      padding: 16px clamp(16px, 4vw, 48px);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .logo {
+      font-family: var(--font-serif);
+      font-size: 1.5rem; font-weight: 700;
+      background: var(--gradient-accent);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .nav-links { display: flex; gap: 32px; align-items: center; }
+    .nav-links a {
+      color: var(--text-secondary); text-decoration: none;
+      font-size: 0.875rem; font-weight: 500; letter-spacing: 0.02em;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    .theme-toggle {
+      width: 40px; height: 40px; border-radius: 50%;
+      border: 1px solid var(--border); background: var(--bg-card);
+      cursor: pointer; display: grid; place-items: center;
+      font-size: 1.1rem; transition: all 0.3s var(--ease-out-expo);
+      color: var(--text);
+    }
+    .theme-toggle:hover { background: var(--bg-card-hover); border-color: var(--border-hover); transform: rotate(30deg); }
+
+    /* ── Hero ────────────────────────────────────────── */
+    .hero {
+      padding: clamp(80px, 15vh, 160px) 0 clamp(60px, 10vh, 120px);
+      text-align: center;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 20px; border-radius: 100px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      font-size: 0.8rem; font-weight: 500; color: var(--text-secondary);
+      margin-bottom: 32px;
+      animation: fadeUp 0.8s var(--ease-out-expo) both;
+    }
+    .hero-badge .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--accent-secondary);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+    .hero h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2.5rem, 7vw, 5.5rem);
+      font-weight: 700; line-height: 1.05;
+      letter-spacing: -0.03em;
+      animation: fadeUp 0.8s var(--ease-out-expo) 0.1s both;
+    }
+    .hero h1 em {
+      font-style: italic;
+      background: var(--gradient-accent);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero p {
+      max-width: 580px; margin: 24px auto 0;
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      color: var(--text-secondary); line-height: 1.7;
+      animation: fadeUp 0.8s var(--ease-out-expo) 0.2s both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Filter Bar ──────────────────────────────────── */
+    .filters {
+      display: flex; flex-wrap: wrap; gap: 10px;
+      justify-content: center;
+      padding: 0 0 48px;
+      animation: fadeUp 0.8s var(--ease-out-expo) 0.3s both;
+    }
+    .filter-btn {
+      padding: 10px 22px; border-radius: 100px;
+      border: 1px solid var(--border); background: var(--bg-card);
+      color: var(--text-secondary); font-size: 0.85rem; font-weight: 500;
+      cursor: pointer; transition: all 0.3s var(--ease-out-expo);
+      font-family: var(--font-sans);
+    }
+    .filter-btn:hover { background: var(--bg-card-hover); color: var(--text); border-color: var(--border-hover); }
+    .filter-btn.active {
+      background: var(--accent); color: #fff;
+      border-color: var(--accent); box-shadow: 0 4px 16px rgba(167,139,250,0.3);
+    }
+    [data-theme="light"] .filter-btn.active { box-shadow: 0 4px 16px rgba(124,58,237,0.25); }
+
+    /* ── Search ───────────────────────────────────────── */
+    .search-wrap {
+      max-width: 480px; margin: 0 auto 40px; position: relative;
+      animation: fadeUp 0.8s var(--ease-out-expo) 0.25s both;
+    }
+    .search-wrap input {
+      width: 100%; padding: 14px 20px 14px 48px;
+      border-radius: 100px; border: 1px solid var(--border);
+      background: var(--bg-card); color: var(--text);
+      font-size: 0.95rem; font-family: var(--font-sans);
+      outline: none; transition: all 0.3s var(--ease-out-expo);
+    }
+    .search-wrap input::placeholder { color: var(--text-tertiary); }
+    .search-wrap input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(167,139,250,0.15); }
+    .search-wrap .search-icon {
+      position: absolute; left: 18px; top: 50%; transform: translateY(-50%);
+      color: var(--text-tertiary); font-size: 1rem;
+    }
+
+    /* ── Grid ────────────────────────────────────────── */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 24px;
+      padding-bottom: 120px;
+    }
+
+    /* ── Card ────────────────────────────────────────── */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: all 0.4s var(--ease-out-expo);
+      cursor: pointer;
+      opacity: 0; transform: translateY(32px);
+      animation: cardIn 0.6s var(--ease-out-expo) both;
+    }
+    .card:hover {
+      transform: translateY(-6px);
+      background: var(--bg-card-hover);
+      border-color: var(--border-hover);
+      box-shadow: var(--shadow-card-hover);
+    }
+
+    @keyframes cardIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-thumb {
+      aspect-ratio: 16 / 10; overflow: hidden; position: relative;
+    }
+    .card-thumb img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.6s var(--ease-out-expo);
+    }
+    .card:hover .card-thumb img { transform: scale(1.05); }
+
+    .card-thumb .location-pill {
+      position: absolute; bottom: 12px; left: 12px;
+      padding: 6px 14px; border-radius: 100px;
+      backdrop-filter: blur(12px) saturate(1.5);
+      -webkit-backdrop-filter: blur(12px) saturate(1.5);
+      background: rgba(0,0,0,0.5); color: #fff;
+      font-size: 0.75rem; font-weight: 600; letter-spacing: 0.02em;
+    }
+    .card-thumb .rank-badge {
+      position: absolute; top: 12px; right: 12px;
+      width: 36px; height: 36px; border-radius: 50%;
+      background: rgba(0,0,0,0.5); backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: grid; place-items: center;
+      color: #fff; font-size: 0.8rem; font-weight: 700;
+    }
+
+    .card-body { padding: 24px; }
+    .card-body h3 {
+      font-family: var(--font-serif);
+      font-size: 1.25rem; font-weight: 700; line-height: 1.3;
+      margin-bottom: 8px;
+    }
+    .card-body .category {
+      display: inline-block; padding: 4px 12px;
+      border-radius: 100px; font-size: 0.7rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.06em;
+      margin-bottom: 12px;
+    }
+    .card-body .desc {
+      font-size: 0.875rem; color: var(--text-secondary);
+      line-height: 1.65; margin-bottom: 20px;
+      display: -webkit-box; -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .card-body .card-link {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.85rem; font-weight: 600;
+      color: var(--accent); text-decoration: none;
+      transition: gap 0.3s var(--ease-out-expo);
+    }
+    .card-body .card-link:hover { gap: 14px; }
+    .card-body .card-link .arrow { transition: transform 0.3s var(--ease-out-expo); }
+    .card-body .card-link:hover .arrow { transform: translateX(4px); }
+
+    /* ── Stats Bar ───────────────────────────────────── */
+    .stats {
+      display: flex; justify-content: center; gap: clamp(24px, 5vw, 80px);
+      padding: 48px 0 64px;
+      animation: fadeUp 0.8s var(--ease-out-expo) 0.35s both;
+    }
+    .stat { text-align: center; }
+    .stat-num {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 4vw, 3rem); font-weight: 700;
+      background: var(--gradient-accent);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .stat-label { font-size: 0.8rem; color: var(--text-tertiary); font-weight: 500; margin-top: 4px; }
+
+    /* ── Footer ──────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0; text-align: center;
+      color: var(--text-tertiary); font-size: 0.8rem;
+    }
+
+    /* ── No results ──────────────────────────────────── */
+    .no-results {
+      grid-column: 1 / -1; text-align: center;
+      padding: 80px 20px; color: var(--text-tertiary);
+    }
+    .no-results .nr-icon { font-size: 3rem; margin-bottom: 16px; }
+    .no-results p { font-size: 1.1rem; }
+
+    /* ── Responsive ──────────────────────────────────── */
+    @media (max-width: 768px) {
+      .grid { grid-template-columns: 1fr; }
+      .nav-links a.hide-mobile { display: none; }
+      .stats { gap: 24px; }
+    }
+
+    /* ── Color palettes for thumbnails ───────────────── */
+    .palette-1 { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+    .palette-2 { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+    .palette-3 { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+    .palette-4 { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+    .palette-5 { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+    .palette-6 { background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%); }
+    .palette-7 { background: linear-gradient(135deg, #fccb90 0%, #d57eeb 100%); }
+    .palette-8 { background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%); }
+    .palette-9 { background: linear-gradient(135deg, #f5576c 0%, #ff6a3d 100%); }
+    .palette-10 { background: linear-gradient(135deg, #667eea 0%, #43e97b 100%); }
+
+    .category-tag-luxury { background: rgba(251,191,36,0.15); color: var(--accent-warm); }
+    .category-tag-ashram { background: rgba(167,139,250,0.15); color: var(--accent); }
+    .category-tag-eco { background: rgba(110,231,183,0.15); color: var(--accent-secondary); }
+    .category-tag-wellness { background: rgba(251,113,133,0.15); color: #fb7185; }
+    .category-tag-urban { background: rgba(147,197,253,0.15); color: #93c5fd; }
+    .category-tag-traditional { background: rgba(253,186,116,0.15); color: #fdba74; }
+    .category-tag-resort { background: rgba(196,181,253,0.15); color: #c4b5fd; }
+    .category-tag-holistic { background: rgba(134,239,172,0.15); color: #86efac; }
+  </style>
+</head>
+<body>
+  <div class="ambient"></div>
+
+  <nav>
+    <div class="nav-inner">
+      <div class="logo">Zenpath</div>
+      <div class="nav-links">
+        <a href="#retreats" class="hide-mobile">Retreats</a>
+        <a href="#" onclick="document.querySelector('.search-wrap input').focus();return false;" class="hide-mobile">Search</a>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
+          <span id="theme-icon">☀️</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <section class="hero">
+      <div class="hero-badge"><span class="dot"></span> Curated collection · 2026</div>
+      <h1>Find Your <em>Inner Peace</em><br>Anywhere in the World</h1>
+      <p>Discover the 20 most transformative yoga retreats across 10 countries — from sacred ashrams in India to jungle sanctuaries in Bali.</p>
+    </section>
+
+    <div class="stats">
+      <div class="stat"><div class="stat-num">20</div><div class="stat-label">Retreats</div></div>
+      <div class="stat"><div class="stat-num">10</div><div class="stat-label">Countries</div></div>
+      <div class="stat"><div class="stat-num">5</div><div class="stat-label">Continents</div></div>
+    </div>
+
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Search retreats, locations, or styles..." oninput="filterCards()">
+    </div>
+
+    <div class="filters" id="filters"></div>
+
+    <section class="grid" id="grid"></section>
+  </div>
+
+  <footer>
+    <div class="container">
+      <p>Zenpath — Yoga Retreat Finder · Built with care · 2026</p>
+    </div>
+  </footer>
+
+  <script>
+    const retreats = [
+      {
+        name: "Kripalu Center for Yoga & Health",
+        location: "Stockbridge, Massachusetts, USA",
+        country: "USA",
+        description: "The largest yoga retreat center in North America, set in the Berkshire Mountains. Offers hundreds of programs annually including yoga, meditation, Ayurveda, and professional training.",
+        url: "https://kripalu.org",
+        category: "Wellness",
+        style: "Kripalu Yoga",
+        emoji: "🏔️",
+        palette: 1,
+        image: "images/kripalu.webp"
+      },
+      {
+        name: "Sivananda Ashram Kerala",
+        location: "Neyyar Dam, Kerala, India",
+        country: "India",
+        description: "One of the original Sivananda ashrams, founded in 1978 in the lush hills of Kerala. Follows a structured daily schedule of classical yoga, pranayama, meditation, and Vedanta philosophy.",
+        url: "https://sivananda.org.in",
+        category: "Ashram",
+        style: "Sivananda Yoga",
+        emoji: "🙏",
+        palette: 2,
+        image: "images/sivananda.webp"
+      },
+      {
+        name: "The Yoga Barn",
+        location: "Ubud, Bali, Indonesia",
+        country: "Indonesia",
+        description: "A beloved community hub in the cultural heart of Bali offering 15+ daily classes. Set amidst rice paddies with open-air studios, it draws a global community of yogis.",
+        url: "https://www.theyogabarn.com",
+        category: "Holistic",
+        style: "Multi-style",
+        emoji: "🌾",
+        palette: 3,
+        image: "images/yogabarn.webp"
+      },
+      {
+        name: "COMO Shambhala Estate",
+        location: "Ubud, Bali, Indonesia",
+        country: "Indonesia",
+        description: "A luxury wellness retreat nestled in the jungle above the Ayung River valley. Combines personalized yoga with holistic wellness, Ayurvedic treatments, and world-class cuisine.",
+        url: "https://www.comoshambhala.com/como-shambhala-estate",
+        category: "Luxury",
+        style: "Yoga & Ayurveda",
+        emoji: "🌿",
+        palette: 4,
+        image: "images/como.webp"
+      },
+      {
+        name: "Parmarth Niketan Ashram",
+        location: "Rishikesh, Uttarakhand, India",
+        country: "India",
+        description: "One of the largest ashrams in Rishikesh on the banks of the Ganges. Famous for its nightly Ganga Aarti ceremony and International Yoga Festival held each March.",
+        url: "https://parmarth.org",
+        category: "Ashram",
+        style: "Traditional Yoga",
+        emoji: "🕉️",
+        palette: 5,
+        image: "images/parmarth.webp"
+      },
+      {
+        name: "Shreyas Retreat",
+        location: "Bengaluru, Karnataka, India",
+        country: "India",
+        description: "An award-winning luxury yoga retreat on 25 acres of gardens. Offers personalized yoga programs, organic vegetarian cuisine, and Ayurvedic spa treatments.",
+        url: "https://www.shreyasretreat.com",
+        category: "Luxury",
+        style: "Yoga & Ayurveda",
+        emoji: "🌺",
+        palette: 6,
+        image: "images/shreyas.webp"
+      },
+      {
+        name: "Ananda in the Himalayas",
+        location: "Narendra Nagar, Uttarakhand, India",
+        country: "India",
+        description: "A luxury destination spa in a restored maharaja's palace overlooking Rishikesh and the Ganges valley. Repeatedly named the world's best destination spa.",
+        url: "https://www.anandaspa.com",
+        category: "Luxury",
+        style: "Ayurveda & Yoga",
+        emoji: "🏰",
+        palette: 7,
+        image: "images/ananda.webp"
+      },
+      {
+        name: "Esalen Institute",
+        location: "Big Sur, California, USA",
+        country: "USA",
+        description: "A legendary human potential center perched on cliffs above the Pacific, operating since 1962. Known for its natural hot springs and workshops blending yoga with psychology and the arts.",
+        url: "https://www.esalen.org",
+        category: "Holistic",
+        style: "Yoga & Personal Growth",
+        emoji: "🌊",
+        palette: 8,
+        image: "images/esalen.webp"
+      },
+      {
+        name: "Kamalaya Koh Samui",
+        location: "Koh Samui, Thailand",
+        country: "Thailand",
+        description: "A multi-award-winning wellness sanctuary built around a cave once used by Buddhist monks. Combines yoga, Traditional Chinese Medicine, naturopathy, and detox programs.",
+        url: "https://www.kamalaya.com",
+        category: "Wellness",
+        style: "Yoga & Detox",
+        emoji: "🧘",
+        palette: 9,
+        image: "images/kamalaya.webp"
+      },
+      {
+        name: "Blue Osa Yoga Retreat",
+        location: "Osa Peninsula, Costa Rica",
+        country: "Costa Rica",
+        description: "An eco-luxury retreat in one of the most biodiverse places on Earth, bordering Corcovado National Park. Farm-to-table cuisine and a focus on sustainability.",
+        url: "https://www.blueosa.com",
+        category: "Eco",
+        style: "Vinyasa & Hatha",
+        emoji: "🦜",
+        palette: 10,
+        image: "images/blueosa.webp"
+      },
+      {
+        name: "Shambala Petit Hotel",
+        location: "Pipa, Rio Grande do Norte, Brazil",
+        country: "Brazil",
+        description: "A boutique yoga hotel on the northeastern coast of Brazil offering daily Hatha and Vinyasa classes. Ocean views, natural pools, and a focus on mindful living.",
+        url: "https://www.shambalapipa.com.br",
+        category: "Resort",
+        style: "Hatha & Vinyasa",
+        emoji: "🏖️",
+        palette: 1,
+        image: "images/shambala.webp"
+      },
+      {
+        name: "KPJAYI — Ashtanga Institute",
+        location: "Mysore, Karnataka, India",
+        country: "India",
+        description: "The birthplace and world headquarters of Ashtanga Yoga. Students from around the world travel here for authorized Mysore-style practice — the definitive Ashtanga pilgrimage.",
+        url: "https://kpjayi.org",
+        category: "Traditional",
+        style: "Ashtanga Yoga",
+        emoji: "🔥",
+        palette: 2,
+        image: "images/kpjayi.webp"
+      },
+      {
+        name: "Yoga Vidya",
+        location: "Horn-Bad Meinberg, Germany",
+        country: "Germany",
+        description: "The largest yoga center and ashram in Europe, with over 1,000 beds and hundreds of programs year-round. A major hub for the European yoga community.",
+        url: "https://www.yoga-vidya.de",
+        category: "Ashram",
+        style: "Sivananda Yoga",
+        emoji: "🇪🇺",
+        palette: 3,
+        image: "images/yogavidya.webp"
+      },
+      {
+        name: "Absolute Sanctuary",
+        location: "Koh Samui, Thailand",
+        country: "Thailand",
+        description: "A Moroccan-styled boutique resort specializing in yoga, Pilates, detox, and fitness programs. Known for its vibrant atmosphere and well-designed multi-day retreats.",
+        url: "https://www.absolutesanctuary.com",
+        category: "Wellness",
+        style: "Multi-style & Detox",
+        emoji: "✨",
+        palette: 4,
+        image: "images/absolute.webp"
+      },
+      {
+        name: "Isha Yoga Center",
+        location: "Coimbatore, Tamil Nadu, India",
+        country: "India",
+        description: "Founded by Sadhguru, home to the 112-foot Adiyogi Shiva statue. Offers Inner Engineering programs, Hatha Yoga, and multi-day residential retreats at the base of the Velliangiri Mountains.",
+        url: "https://www.ishayoga.org",
+        category: "Traditional",
+        style: "Classical Yoga & Meditation",
+        emoji: "🗿",
+        palette: 5,
+        image: "images/isha.webp"
+      },
+      {
+        name: "Santani Wellness Resort",
+        location: "Kandy, Sri Lanka",
+        country: "Sri Lanka",
+        description: "A minimalist luxury wellness resort on a former tea estate in Sri Lanka's hill country. No TVs or clocks — designed for deep rest, detox, and authentic wellness immersion.",
+        url: "https://www.santani.lk",
+        category: "Luxury",
+        style: "Yoga & Ayurveda",
+        emoji: "🍵",
+        palette: 6,
+        image: "images/santani.webp"
+      },
+      {
+        name: "Triyoga",
+        location: "London, United Kingdom",
+        country: "UK",
+        description: "London's premier yoga destination with multiple city locations. An enormous schedule spanning Ashtanga, Vinyasa, Iyengar, Kundalini, Yin, and more with world-class teachers.",
+        url: "https://www.triyoga.co.uk",
+        category: "Urban",
+        style: "Multi-style",
+        emoji: "🇬🇧",
+        palette: 7,
+        image: "images/triyoga.webp"
+      },
+      {
+        name: "Govardhan Ecovillage",
+        location: "Palghar, Maharashtra, India",
+        country: "India",
+        description: "An award-winning sustainable community and yoga retreat in the Sahyadri Mountains. Combines yoga, meditation, organic farming, and Vedic education in an eco-conscious setting.",
+        url: "https://www.ecovillage.org.in",
+        category: "Eco",
+        style: "Yoga & Sustainable Living",
+        emoji: "🌱",
+        palette: 8,
+        image: "images/govardhan.webp"
+      },
+      {
+        name: "Samahita Retreat",
+        location: "Koh Samui, Thailand",
+        country: "Thailand",
+        description: "A dedicated yoga center on a quiet beach, founded by senior Ashtanga teacher Paul Dallaghan. Specializes in structured programs combining Ashtanga, pranayama, and functional fitness.",
+        url: "https://www.samahitaretreat.com",
+        category: "Traditional",
+        style: "Ashtanga & Pranayama",
+        emoji: "🌅",
+        palette: 9,
+        image: "images/samahita.webp"
+      },
+      {
+        name: "Bodhi Tree Yoga Resort",
+        location: "Nosara, Costa Rica",
+        country: "Costa Rica",
+        description: "A purpose-built yoga resort in the surf town of Nosara. Two large shalas, a juice bar, plunge pools, and a strong teacher community — where surf meets yoga in the tropics.",
+        url: "https://www.bodhitreeyogaresort.com",
+        category: "Resort",
+        style: "Multi-style & Surf",
+        emoji: "🏄",
+        palette: 10,
+        image: "images/bodhitree.webp"
+      }
+    ];
+
+    // Category config
+    const categoryConfig = {
+      Luxury: 'category-tag-luxury',
+      Ashram: 'category-tag-ashram',
+      Eco: 'category-tag-eco',
+      Wellness: 'category-tag-wellness',
+      Urban: 'category-tag-urban',
+      Traditional: 'category-tag-traditional',
+      Resort: 'category-tag-resort',
+      Holistic: 'category-tag-holistic'
+    };
+
+    const categories = ['All', ...new Set(retreats.map(r => r.category))];
+    let activeFilter = 'All';
+
+    // Render filters
+    const filtersEl = document.getElementById('filters');
+    categories.forEach(cat => {
+      const btn = document.createElement('button');
+      btn.className = `filter-btn${cat === 'All' ? ' active' : ''}`;
+      btn.textContent = cat;
+      btn.onclick = () => {
+        activeFilter = cat;
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderCards();
+      };
+      filtersEl.appendChild(btn);
+    });
+
+    function filterCards() {
+      renderCards();
+    }
+
+    function renderCards() {
+      const query = document.getElementById('searchInput').value.toLowerCase();
+      const grid = document.getElementById('grid');
+      grid.innerHTML = '';
+
+      const filtered = retreats.filter((r, i) => {
+        const matchesFilter = activeFilter === 'All' || r.category === activeFilter;
+        const matchesSearch = !query ||
+          r.name.toLowerCase().includes(query) ||
+          r.location.toLowerCase().includes(query) ||
+          r.style.toLowerCase().includes(query) ||
+          r.category.toLowerCase().includes(query) ||
+          r.description.toLowerCase().includes(query);
+        return matchesFilter && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="no-results"><div class="nr-icon">🧘‍♀️</div><p>No retreats match your search. Try a different keyword.</p></div>`;
+        return;
+      }
+
+      filtered.forEach((r, i) => {
+        const rank = retreats.indexOf(r) + 1;
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.style.animationDelay = `${i * 0.06}s`;
+        card.innerHTML = `
+          <div class="card-thumb">
+            <img src="${r.image}" alt="${r.name}" loading="lazy">
+            <div class="location-pill">📍 ${r.location}</div>
+            <div class="rank-badge">#${rank}</div>
+          </div>
+          <div class="card-body">
+            <span class="category ${categoryConfig[r.category] || ''}">${r.category} · ${r.style}</span>
+            <h3>${r.name}</h3>
+            <p class="desc">${r.description}</p>
+            <a href="${r.url}" target="_blank" rel="noopener" class="card-link">
+              Visit website <span class="arrow">→</span>
+            </a>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // Theme
+    function toggleTheme() {
+      const html = document.documentElement;
+      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      document.getElementById('theme-icon').textContent = next === 'dark' ? '☀️' : '🌙';
+      localStorage.setItem('zenpath-theme', next);
+    }
+
+    // Restore theme
+    const saved = localStorage.getItem('zenpath-theme');
+    if (saved) {
+      document.documentElement.setAttribute('data-theme', saved);
+      document.getElementById('theme-icon').textContent = saved === 'dark' ? '☀️' : '🌙';
+    }
+
+    // Initial render
+    renderCards();
+  </script>
+</body>
+</html>
